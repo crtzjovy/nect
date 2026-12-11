@@ -1,5 +1,5 @@
 # Nector (iOS, SwiftUI)
-Forex study app. Tabs: Lessons (56), Quiz (79 questions), Calculator (all majors, minors, exotics, gold, silver, oil, indices, crypto), Trade. Data is saved on the phone.
+Forex study app for iPhone. Login with a local account (stored on the phone, Keychain, optional Face ID lock). Tabs: Learn (56 lessons + 15 practical lessons), Quiz (79 questions), Calculator (all majors, minors, exotics, gold, silver, oil, indices, crypto), Trade, Profile. Progress is saved per account on the phone.
 The Trade tab works offline with simulated prices. Live quotes are optional and need internet and a free Twelve Data key.
 
 ## Build the IPA

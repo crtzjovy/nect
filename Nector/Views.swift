@@ -1,17 +1,91 @@
-import SwiftUI
-
-struct LessonsView: View {
+struct LearnView: View {
     @EnvironmentObject var s: Store
+    @State private var mode = 0
     var body: some View {
         NavigationStack {
-            List(AppData.lessons) { l in
-                NavigationLink(destination: LessonView(lesson: l)) {
-                    HStack {
-                        if s.done.contains(l.id) { Image(systemName: "checkmark.circle.fill").foregroundColor(.green) }
-                        Text(l.t)
+            VStack(spacing: 0) {
+                Picker("", selection: $mode) {
+                    Text("Lessons").tag(0)
+                    Text("Practical").tag(1)
+                }.pickerStyle(.segmented).padding([.horizontal, .top])
+                if mode == 0 {
+                    List(AppData.lessons) { l in
+                        NavigationLink(destination: LessonView(lesson: l)) {
+                            HStack {
+                                if s.done.contains(l.id) { Image(systemName: "checkmark.circle.fill").foregroundColor(.green) }
+                                Text(l.t)
+                            }
+                        }
+                    }
+                } else {
+                    List {
+                        Section(footer: Text("Do each task in the Calculator or Trade tab with virtual money.")) {
+                            ForEach(AppData.practical) { p in
+                                NavigationLink(destination: PracticalView(p: p)) {
+                                    HStack {
+                                        Image(systemName: s.isComplete(p) ? "checkmark.circle.fill" : "circle")
+                                            .foregroundColor(s.isComplete(p) ? .green : .secondary)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(p.t)
+                                            Text("\(p.level) · \(p.mins) min · \(p.tab)").font(.caption).foregroundColor(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-            }.navigationTitle("Nector")
+            }.navigationTitle("Nector").navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+struct PracticalView: View {
+    @EnvironmentObject var s: Store
+    let p: Practical
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("\(p.level) · about \(p.mins) minutes").font(.footnote).foregroundColor(.secondary)
+                block("Goal") { Text(p.goal) }
+                block("Steps") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(p.steps.indices, id: \.self) { i in
+                            HStack(alignment: .top) { Text("\(i + 1).").bold(); Text(p.steps[i]) }
+                        }
+                    }
+                }
+                block("Worked example") { Text(p.example) }
+                Button { s.tab = p.tab == "Calculator" ? 2 : 3 } label: {
+                    Text("Open the \(p.tab) tab").frame(maxWidth: .infinity)
+                }.buttonStyle(.borderedProminent).tint(.green)
+                block("Check yourself") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(p.checks.indices, id: \.self) { i in
+                            let k = "\(p.id).\(i)"
+                            Button {
+                                if s.checks.contains(k) { s.checks.remove(k) } else { s.checks.insert(k) }
+                            } label: {
+                                HStack(alignment: .top) {
+                                    Image(systemName: s.checks.contains(k) ? "checkmark.square.fill" : "square")
+                                        .foregroundColor(s.checks.contains(k) ? .green : .secondary)
+                                    Text(p.checks[i]).multilineTextAlignment(.leading)
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+                if s.isComplete(p) { Label("Practical lesson complete", systemImage: "checkmark.seal.fill").foregroundColor(.green) }
+                Text("Practice account only. This is education, not financial advice.").font(.caption).foregroundColor(.secondary)
+            }.padding()
+        }.navigationTitle(p.t).navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func block<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.headline)
+            content().frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                .background(Color(.secondarySystemBackground)).cornerRadius(10)
         }
     }
 }
