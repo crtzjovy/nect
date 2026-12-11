@@ -16,10 +16,9 @@ jobs:
       - run: xcodegen generate
       - name: Build
         run: |
-          set -o pipefail
           xcodebuild -project Nector.xcodeproj -scheme Nector -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -n 200
+            CODE_SIGNING_ALLOWED=NO build
       - name: Package IPA
         run: |
           mkdir Payload
